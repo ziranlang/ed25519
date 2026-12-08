@@ -1,0 +1,79 @@
+{
+  "format": 1,
+  "module": "ed25519",
+  "audit_kind": "source-review",
+  "reviewer": "Codex-assisted internal review",
+  "reviewed_at": "2026-12-08",
+  "source_commit": "fce6242a64e818957e6d7c97d2dd3074c611c129",
+  "source_files": {
+    "keys.ts": "945b1b3315cf1b1b3c89b0ad1268c9443e9e81a15fc8e0887586fc0f07d13b40",
+    "openssl.c": "06f5a90462e14638955f686e3539e4ba12ee6ffb0fbcf12e58e5f0790ca8c90e",
+    "web.ts": "f02cece639285708209a2b16ec0948ea7021ce0a9ba667582f9c0161e74cbb67",
+    "service.json": "a450f2efb3df31c80759519f610aeccdeb38be0132744ba7c8e6cbe392a9086b",
+    "zx-package.json": "73275b2eb04c9486253af639ee6845de6adf2449442fce4e20ed75d9ddca7e7c"
+  },
+  "status": "reviewed-with-findings",
+  "findings": [
+    {
+      "id": "ED25519-1",
+      "severity": "low",
+      "status": "accepted",
+      "title": "Secret material persists in JavaScript strings and serialized requests",
+      "files": [
+        "keys.ts",
+        "web.ts"
+      ],
+      "evidence": "Guest secrets travel as hex strings inside JSON requests (keys.ts invoke/public/sign/verify); the browser provider wipes its internal Uint8Array buffers in finally blocks (seed, message at web.ts:87-88) but the request and reply strings remain until garbage collection. The native provider cleanses the seed and message buffers on the exit path (openssl.c:214, 217) and cleanses hex scratch buffers after encoding (openssl.c:67). README.md documents the same limitation.",
+      "recommendation": "Documented runtime limitation; keep long-lived secrets in guest arrays and erase them before release. Matches OQS-3 and MLDSA44-2."
+    },
+    {
+      "id": "ED25519-2",
+      "severity": "low",
+      "status": "open",
+      "title": "No standing test suite in this module; interop evidence is from ad hoc review probes",
+      "files": [
+        "service.json"
+      ],
+      "evidence": "The module has no tests/ directory at the reviewed commit. Boundary coverage came from a temporary web-provider probe (desktop_run e102f5a26cfaee9d779748ffebcee26a2662: 11/11 checks through the public API, probe deleted after review), the native boundary probe (desktop_run c9bac0398b3f4b3842ff3f53bca8db6be4ee: 10 checks), and the cross-implementation matrix (desktop_run 67fe2b2d8745c70c4e3b3573feb29c301ca2: noble and native Ed25519 signatures verify in both directions). Compilation cleanliness comes from desktop_run 930870bc8f4b9bbecc94686eb9922e2324e2 (-Wall -Wextra). Nothing re-runs this coverage automatically.",
+      "recommendation": "Add a standing suite like modules/oqs/tests when this module takes on envelope traffic; owner or parent decision on scope and fixture maintenance."
+    }
+  ],
+  "limitations": [
+    "Review covers this module's maintained source only; tests are supplementary evidence, not audited security source.",
+    "OpenSSL libcrypto and @noble/curves 2.4.0 internals were not line-audited; they are pinned dependencies verified at this module's boundary.",
+    "No side-channel, timing, fuzzing or penetration testing was performed; no exploit or reproduction work, per audit scope.",
+    "Internal authored review only; no claim of an external independent audit.",
+    "The mesh envelope, key persistence and transport layers are outside this module and were not reviewed.",
+    "The small-order and non-canonical public-key rejection table in openssl.c was re-verified mathematically against RFC 8032 arithmetic during this review (see quantum.notes); that verification is reviewer evidence, not a formal proof artifact checked into the repository."
+  ],
+  "quantum": {
+    "classification": "classical algorithm; NOT post-quantum (broken by Shor's algorithm on a large quantum computer)",
+    "algorithms": [
+      "Ed25519 (RFC 8032; FIPS 186-5)",
+      "classical counterpart paired with ML-DSA-44 in mesh designs"
+    ],
+    "notes": "Ed25519 is a classical elliptic-curve signature scheme over Curve25519; a sufficiently large fault-tolerant quantum computer running Shor's algorithm breaks it, so this module must not be presented as post-quantum. In mesh designs it is paired with ML-DSA-44 (modules/oqs, modules/mldsa44) as the classical counterpart, not a replacement. Verified strengths recorded during review, not findings: the native provider's public_key_candidate table (openssl.c:83) matches the exact RFC 8032 8-torsion y-coordinate set {0 (order 4), 1 (identity), p-1 (order 2, caught by the non-canonical scan), y8 and p-y8 (order 8)}, with y8 + (p-y8) = p checked by direct big-integer arithmetic, and the scan rejects exactly the representable non-canonical range [p-1, 2^255-1] with no over-rejection; the browser provider pins strict verification with ed25519.verify(..., { zip215: false }) (web.ts:82), which matches the installed @noble/curves 2.4.0 behavior (y coordinate range check, small-order rejection via isSmallOrder, and scalar s < group order). OpenSSL EVP ED25519 is a FIPS 186-5 algorithm; this integration uses the default libcrypto provider, not a FIPS-validated module configuration, and @noble/curves 2.4.0 is an auditable JS implementation."
+  },
+  "references": [
+    {
+      "title": "RFC 8032, Edwards-Curve Digital Signature Algorithm (EdDSA)",
+      "url": "https://www.rfc-editor.org/rfc/rfc8032",
+      "accessed_at": "2026-12-08"
+    },
+    {
+      "title": "NIST FIPS 186-5, Digital Signature Standard (includes EdDSA)",
+      "url": "https://csrc.nist.gov/pubs/fips/186/5/final",
+      "accessed_at": "2026-12-08"
+    },
+    {
+      "title": "OpenSSL source (default libcrypto provider, EVP ED25519)",
+      "url": "https://www.openssl-library.org/source/",
+      "accessed_at": "2026-12-08"
+    },
+    {
+      "title": "@noble/curves 2.4.0 (version inspected from the installed pinned package; root lockfile pin)",
+      "url": "https://github.com/paulmillr/noble-curves",
+      "accessed_at": "2026-12-08"
+    }
+  ]
+}

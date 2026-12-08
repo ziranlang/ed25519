@@ -19,5 +19,9 @@
     "include": [
       "openssl.c"
     ]
-  }
+  },
+  "assets": [
+    "audit/README.md",
+    "audit/report.json"
+  ]
 }

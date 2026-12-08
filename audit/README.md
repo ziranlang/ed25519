@@ -1,0 +1,70 @@
+# Ed25519 source security audit
+
+An internal authored source review of this module, kept separate from tests,
+benchmarks and self-reporting. It records what was reviewed, the findings with
+line and run evidence, and the limits of the review. This is not an external
+independent audit and makes no such claim.
+
+## Scope and method
+
+Reviewed files (SHA-256 in report.json): keys.ts, openssl.c, web.ts,
+service.json, zx-package.json at commit fce6242a64e818957e6d7c97d2dd3074c611c129.
+The review covered the native and browser provider boundaries, request parsing
+and limits, key handling and cleansing, dependency pinning and the algorithm
+level.
+
+Method: full line review of each file, then focused verification. A temporary
+web-provider probe checked accepted/rejected behavior for empty, binary,
+malformed, wrong-length and forged inputs (11/11 checks, desktop_run
+e102f5a26cfaee9d779748ffebcee26a2662, probe deleted after review); native boundary probes covered 10
+checks through the public API (desktop_run c9bac0398b3f4b3842ff3f53bca8db6be4ee); the
+cross-implementation matrix verified that @noble/curves and the native
+OpenSSL provider verify each other's signatures in both directions
+(desktop_run 67fe2b2d8745c70c4e3b3573feb29c301ca2); all four module C providers compile clean with
+-Wall -Wextra (desktop_run 930870bc8f4b9bbecc94686eb9922e2324e2). No exploit or reproduction work was
+performed and none is needed here.
+
+Verified strength recorded during review: the native provider's
+`public_key_candidate` table (openssl.c:83) was re-checked by direct
+RFC 8032 big-integer arithmetic. It contains exactly the small-order
+y-coordinate set {0, 1, y8, p-y8} (order 4, identity, order 8, order 8) plus a
+scan that rejects the representable non-canonical range [p-1, 2^255-1], which
+also covers y = p-1; y8 + (p-y8) = p was verified directly. The browser
+provider verifies with `{ zip215: false }` (web.ts:82), matching the installed
+@noble/curves 2.4.0 strict validation (coordinate range, small-order
+rejection, scalar below the group order).
+
+## Findings
+
+See report.json for the machine-readable list with evidence. Summary:
+
+- ED25519-1 (low, accepted): hex transport and JS strings retain secret
+  copies that cannot be zeroized; the native provider cleanses its seed,
+  message and hex scratch buffers and the browser provider wipes its byte
+  arrays, but strings persist until garbage collection. Documented in the
+  module README.
+- ED25519-2 (low, open): no standing test suite ships with this module; the
+  interop and boundary evidence above comes from review probes that were
+  removed after the audit.
+
+## Exclusions
+
+- Third-party internals (OpenSSL libcrypto, @noble/curves 2.4.0) were not
+  line-audited; they are pinned dependencies verified behaviorally at this
+  integration boundary.
+- No side-channel, timing, fuzzing or penetration testing was performed; the
+  owner scoped this audit to source review with safe accepted/rejected
+  coverage.
+- The mesh envelope, key persistence and transport layers are owned elsewhere
+  and were not reviewed here.
+
+## Verification log
+
+- desktop_run e102f5a26cfaee9d779748ffebcee26a2662: temporary browser-provider boundary probe, 11/11
+  checks, deleted after the review.
+- desktop_run c9bac0398b3f4b3842ff3f53bca8db6be4ee: native boundary probes through the public API
+  (10 checks).
+- desktop_run 67fe2b2d8745c70c4e3b3573feb29c301ca2: cross-implementation matrix; noble and native Ed25519
+  signatures verify in both directions.
+- desktop_run 930870bc8f4b9bbecc94686eb9922e2324e2: all four module C providers compile clean with
+  -Wall -Wextra.
