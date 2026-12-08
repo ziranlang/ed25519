@@ -9,14 +9,14 @@
     "file": "bundle.tar",
     "sha256": "4202e768e3b4dd25c3d4711d5d0ad68c9ab0449cc94bfda58b862922f39b91e1"
   },
-  "commit": "b36a880a45ea290a27d465fdd9e156522dfc35d1",
+  "commit": "c7a82258069903be8dd5a47f5d6a831cd42528e7",
   "dependencies": {
     "ziran/bytes": {
       "commit": "73311165a8d061c4857354412ca6fbd202df80a3",
       "source": "sibling:bytes"
     },
     "ziran/host": {
-      "commit": "7d9cd1f37d4a03917ab46020bd0653f01ced53ca",
+      "commit": "32bea79daf8cd07fc531f5d6a7986238c261c45b",
       "source": "sibling:host"
     },
     "ziran/json": {
@@ -150,8 +150,8 @@
   },
   "name": "ziran/ed25519",
   "toolchain": {
-    "commit": "729d38c37d32d2508a46aa01551d04629ce0c31f",
-    "compiler_sha256": "9e5a987985393a644c3b7581817c11b4aa3708e283c6c0fe6d95170ae169230a",
+    "commit": "84dfa07edd0fd07c461069fb7913b4c819b56ba3",
+    "compiler_sha256": "740ad8879d791c1fe3b5118e6ac6a54a1328abc4ebd38cbdac9b3e63f0bd1cb4",
     "repository": "ziran/tao",
     "ziran_sha256": "840363c61122ea2f83415205eb6d8d645bb4adc4c9b4e738528b6a0136156308"
   }
