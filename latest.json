@@ -1,0 +1,158 @@
+{
+  "assets": {
+    "files": {
+      "audit/README.md": "319d70728fe7305ced9f0b367c13965387f50f54e9254a14a33da72d2449231f",
+      "audit/report.json": "fc1bc6ae3b69d1bd04499d0251579aabc0480c43d5704abe07f90a11cb7c5009"
+    }
+  },
+  "bundle": {
+    "file": "bundle.tar",
+    "sha256": "4202e768e3b4dd25c3d4711d5d0ad68c9ab0449cc94bfda58b862922f39b91e1"
+  },
+  "commit": "b36a880a45ea290a27d465fdd9e156522dfc35d1",
+  "dependencies": {
+    "ziran/bytes": {
+      "commit": "73311165a8d061c4857354412ca6fbd202df80a3",
+      "source": "sibling:bytes"
+    },
+    "ziran/host": {
+      "commit": "7d9cd1f37d4a03917ab46020bd0653f01ced53ca",
+      "source": "sibling:host"
+    },
+    "ziran/json": {
+      "commit": "994e8342f483ac3f313eaa4a70afc0a5cf4a9c17",
+      "source": "sibling:json"
+    },
+    "ziran/text": {
+      "commit": "4d814fcd8f345ebd25f79f3fe3cd68f0f2e39326",
+      "source": "sibling:text"
+    }
+  },
+  "dirty": false,
+  "entries": {
+    "keys": {
+      "api": {
+        "entry": -1,
+        "functions": 24,
+        "modules": [
+          {
+            "exports": [
+              {
+                "name": "validBytes",
+                "type": "(arg0: Array<number>) => boolean"
+              }
+            ],
+            "id": "../bytes/array.ts"
+          },
+          {
+            "exports": [
+              {
+                "name": "concat",
+                "type": "(arg0: Array<string>) => string"
+              }
+            ],
+            "id": "../text/concat.ts"
+          },
+          {
+            "exports": [
+              {
+                "name": "decodeHex",
+                "type": "(arg0: string) => Array<number> | void"
+              },
+              {
+                "name": "isHex",
+                "type": "(arg0: string, arg1: number) => boolean"
+              },
+              {
+                "name": "encodeHex",
+                "type": "(arg0: Array<number>) => string"
+              }
+            ],
+            "id": "../bytes/hex.ts"
+          },
+          {
+            "exports": [
+              {
+                "name": "mergeObject",
+                "type": "(arg0: { [key: string]: unknown; }, arg1: { [key: string]: unknown; }) => { [key: string]: unknown; }"
+              },
+              {
+                "name": "copyObject",
+                "type": "(arg0: { [key: string]: unknown; }) => { [key: string]: unknown; }"
+              },
+              {
+                "name": "isObject",
+                "type": "(arg0: unknown) => boolean"
+              }
+            ],
+            "id": "../json/json.ts"
+          },
+          {
+            "exports": [
+              {
+                "name": "decodeUtf8",
+                "type": "(arg0: Array<number>) => string | void"
+              },
+              {
+                "name": "encodeUtf8",
+                "type": "(arg0: string) => Array<number>"
+              },
+              {
+                "name": "byteLength",
+                "type": "(arg0: string) => number"
+              }
+            ],
+            "id": "../text/utf8.ts"
+          },
+          {
+            "exports": [
+              {
+                "name": "verify",
+                "type": "(arg0: string, arg1: string, arg2: string) => { \"valid\": boolean; \"ok\": true; } | { \"error\": string; \"ok\": false; }"
+              },
+              {
+                "name": "sign",
+                "type": "(arg0: string, arg1: string) => { \"signature\": string; \"ok\": true; } | { \"error\": string; \"ok\": false; }"
+              },
+              {
+                "name": "publicKey",
+                "type": "(arg0: string) => { \"publicKey\": string; \"ok\": true; } | { \"error\": string; \"ok\": false; }"
+              },
+              {
+                "name": "generate",
+                "type": "() => { \"keys\": { \"privateKey\": string; \"publicKey\": string; }; \"ok\": true; } | { \"error\": string; \"ok\": false; }"
+              }
+            ],
+            "id": "keys.ts"
+          }
+        ],
+        "services": [
+          "ed25519"
+        ],
+        "view": -1
+      },
+      "file": "keys.zx",
+      "interface": "keys.zx.d.ts",
+      "interface_sha256": "6b146a1072bf5b67d42c7a3e26fae9b2080b099587ec4006cae4a20e7776180d",
+      "kind": "library",
+      "sha256": "6843369af70672ee355478dfb620e4de37462a02e7c3bb7aa7cdf616f8b80f66",
+      "source": "keys.ts"
+    }
+  },
+  "format": 1,
+  "hosts": {
+    "files": {
+      "openssl.c": "06f5a90462e14638955f686e3539e4ba12ee6ffb0fbcf12e58e5f0790ca8c90e",
+      "service.json": "a450f2efb3df31c80759519f610aeccdeb38be0132744ba7c8e6cbe392a9086b",
+      "web.ts": "f02cece639285708209a2b16ec0948ea7021ce0a9ba667582f9c0161e74cbb67"
+    },
+    "service": "service.json"
+  },
+  "name": "ziran/ed25519",
+  "toolchain": {
+    "commit": "729d38c37d32d2508a46aa01551d04629ce0c31f",
+    "compiler_sha256": "9e5a987985393a644c3b7581817c11b4aa3708e283c6c0fe6d95170ae169230a",
+    "repository": "ziran/tao",
+    "ziran_sha256": "840363c61122ea2f83415205eb6d8d645bb4adc4c9b4e738528b6a0136156308"
+  }
+}
