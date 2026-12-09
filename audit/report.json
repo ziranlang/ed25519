@@ -8,9 +8,9 @@
   "source_files": {
     "keys.ts": "945b1b3315cf1b1b3c89b0ad1268c9443e9e81a15fc8e0887586fc0f07d13b40",
     "openssl.c": "06f5a90462e14638955f686e3539e4ba12ee6ffb0fbcf12e58e5f0790ca8c90e",
-    "web.ts": "f02cece639285708209a2b16ec0948ea7021ce0a9ba667582f9c0161e74cbb67",
     "service.json": "a450f2efb3df31c80759519f610aeccdeb38be0132744ba7c8e6cbe392a9086b",
-    "zx-package.json": "ba80efe76f515d3d5d9f3a899dc7f65e28bd11e44ef922438a647201dfa6fda1"
+    "web.ts": "f02cece639285708209a2b16ec0948ea7021ce0a9ba667582f9c0161e74cbb67",
+    "zx-package.json": "28067c5bc0f662ae05cc5978bb0829f82aaccd56c08d3288821a7ac2282114f0"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -112,6 +112,24 @@
         "zx-package.json"
       ],
       "scope": "Reviewed exact package dependencies ziran/bytes against the Ziran cohort. The shared bytes C implementation retains lowercase hex output and unpadded base64url with canonical trailing-bit checks. All previously reviewed provider source hashes matched."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "a1c42a558b127490dd9bc6f27a0b6c8155fcbac3",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared the package dependency targets ziran/bytes@71aa8c1, ziran/json@3e41139, ziran/text@b1f8fbe, ziran/host@e3b4f6b with Tao SDK 39b6b8b. Reviewed the Host additions that resolve explicit native service names through the embedding. The Text pin preserves the byte-length function used by key parsing."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "a1c42a558b127490dd9bc6f27a0b6c8155fcbac3",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Checked the peer versions ziran/bytes@346b36e1d0ea, ziran/host@3e9b517b8be8, ziran/text@699ee8292af7 against the corrected SDK declarations at adf393fc3769. Existing provider source hashes remain covered by their preceding reviews."
     }
   ]
 }
