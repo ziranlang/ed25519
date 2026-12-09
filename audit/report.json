@@ -10,7 +10,7 @@
     "openssl.c": "06f5a90462e14638955f686e3539e4ba12ee6ffb0fbcf12e58e5f0790ca8c90e",
     "web.ts": "f02cece639285708209a2b16ec0948ea7021ce0a9ba667582f9c0161e74cbb67",
     "service.json": "a450f2efb3df31c80759519f610aeccdeb38be0132744ba7c8e6cbe392a9086b",
-    "zx-package.json": "e536153136b824c65d0ac4244f4f545025c062d2985901a5ddfbc67824dc7361"
+    "zx-package.json": "a5ab2e173de224bed7704846ba3d1f78dc42d06f00524c570206c2a3cb199569"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -74,6 +74,17 @@
       "title": "@noble/curves 2.4.0 (version inspected from the installed pinned package; root lockfile pin)",
       "url": "https://github.com/paulmillr/noble-curves",
       "accessed_at": "2026-12-08"
+    }
+  ],
+  "follow_up_reviews": [
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "8d8a90687a47f060120183926a0e06e9a9afe653",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared the fixed dependency revisions with the local Tao package cohort for ziran/bytes, ziran/host, ziran/text. Newly listed assets are the module source review and its report."
     }
   ]
 }
