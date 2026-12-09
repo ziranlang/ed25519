@@ -1,30 +1,30 @@
 {
   "assets": {
     "files": {
-      "audit/README.md": "b6e847715d04e8d73e967756480ac43b21c0960b0e2eaf10089b2973e960b69f",
-      "audit/report.json": "965dde518b4299623b33faae3acbf4c0b3dfb4b70a12411dcf631efecb85a69f"
+      "audit/README.md": "c53202f892f8575cfa11c8aba9ae0a529878688a7caecf9c8512da5aa4f1a9f6",
+      "audit/report.json": "f8b922db8e87e651df0e4fec55126e75cbec7faf75fac3f0673f3cb422385286"
     }
   },
   "bundle": {
     "file": "bundle.tar",
-    "sha256": "5ff9551a8a2dde79fab8e64dab0e9c484c84e34a2aead0b9484b6491b454fb8a"
+    "sha256": "b746a51824bf22dbf5c07465e11a7e852d1949066642c24b6c6fff78b12711b8"
   },
-  "commit": "a1c42a558b127490dd9bc6f27a0b6c8155fcbac3",
+  "commit": "e98e381be89b3759fa95a735fba740a30aae0fec",
   "dependencies": {
     "ziran/bytes": {
-      "commit": "71aa8c1a48e6564ea7dc82d3e24c1ddd57236124",
+      "commit": "346b36e1d0ea9e659fd2537be66495a6a68784e1",
       "source": "sibling:bytes"
     },
     "ziran/host": {
-      "commit": "e3b4f6b119b68353dfb2b474831194fca9949e1b",
+      "commit": "3e9b517b8be891b3f826fff16d326dacadeadf27",
       "source": "sibling:host"
     },
     "ziran/json": {
-      "commit": "3e41139b9023bd3c032ce1c0d1ea6e1ccb2f9c6f",
+      "commit": "1c684f56d21c74a8347a205b700d3b73624f48ac",
       "source": "sibling:json"
     },
     "ziran/text": {
-      "commit": "b1f8fbe9aff8fa70c0df565beadf3834c3efc59d",
+      "commit": "699ee8292af78b2b8082451f0dcec05cf83e5349",
       "source": "sibling:text"
     }
   },
@@ -39,7 +39,7 @@
             "exports": [
               {
                 "name": "decodeHex",
-                "type": "(arg0: string) => Array<number> | void"
+                "type": "(arg0: string) => Array<number> | undefined"
               },
               {
                 "name": "isHex",
@@ -64,7 +64,7 @@
               },
               {
                 "name": "isObject",
-                "type": "(arg0: unknown) => boolean"
+                "type": "(arg0: unknown) => arg0 is { [key: string]: unknown; }"
               }
             ],
             "id": "../json/json.ts"
@@ -82,7 +82,7 @@
             "exports": [
               {
                 "name": "decodeUtf8",
-                "type": "(arg0: Array<number>) => string | void"
+                "type": "(arg0: Array<number>) => string | undefined"
               },
               {
                 "name": "encodeUtf8",
@@ -126,7 +126,7 @@
       "interface": "keys.zx.d.ts",
       "interface_sha256": "022db50b9dd499b5f22e392c46b1daaaa77c9f6d27e30caa62099ac2d30100ce",
       "kind": "library",
-      "sha256": "18d2f25fdbfe6eb9a54c3d01919f879c9e797ea577c95f24a1d1dbf70408d155",
+      "sha256": "9b01403b6c4275441cf35e2c90f164f66f7aff0883a0f97dcfff404286b82401",
       "source": "keys.ts"
     }
   },
@@ -141,8 +141,8 @@
   },
   "name": "ziran/ed25519",
   "toolchain": {
-    "commit": "39b6b8b54309910287eb9a9ae21ae36cfbe7ecb0",
-    "compiler_sha256": "8807df313b44eb0c10745836a459ab4c3150498c7eb6cc76f0befff30ca21866",
+    "commit": "62c1729ab6dea8c62a016c5e832598587e6605b0",
+    "compiler_sha256": "c76d86d2ce6106757d34e4fcce530e9e6c609cd65d0e76f847e9b61453833516",
     "repository": "ziran/tao",
     "ziran_sha256": "840363c61122ea2f83415205eb6d8d645bb4adc4c9b4e738528b6a0136156308"
   }
