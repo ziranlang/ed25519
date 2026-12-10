@@ -1,5 +1,5 @@
 import { parseJson } from "ziran";
-import { service } from "ziran/host";
+import { service } from "ziran";
 import { isHex } from "../bytes/hex";
 import { isObject } from "../json/json";
 import { byteLength } from "../text/utf8";
