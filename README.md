@@ -1,6 +1,6 @@
 # Ed25519
 
-Import `keys.ts` to bind the optional synchronous signing natives. It generates
+Import `keys.ts` to bind the synchronous signing natives. It generates
 keys, derives public keys, signs UTF-8 messages and verifies signatures. The
 application owns its keys and supplies the private seed for each signing request.
 
@@ -26,4 +26,4 @@ The same OpenSSL C provider builds for Linux, Android and browser WebAssembly.
 Linux uses `libcrypto >= 3.0.0`, Android uses the per-ABI dependencies produced
 by `sh modules/mldsa44/prepare-android.sh`, and web builds the pinned OpenSSL
 sources with Emscripten. The browser supplies randomness for key generation.
-Target builds link Ed25519 when the ZX image uses its natives.
+Target builds link Ed25519 when the compiled image uses its natives.
