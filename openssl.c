@@ -1,33 +1,10 @@
-#include "../host/services.h"
-#include "zx/json.h"
+#include "zx/runtime.h"
 #include <openssl/crypto.h>
 #include <openssl/evp.h>
 #include <stdlib.h>
 #include <string.h>
 
-enum {
-  KEY_BYTES = 32,
-  SIGNATURE_BYTES = 64,
-  MESSAGE_BYTES = 1048576,
-  REQUEST_UNITS = 6 * MESSAGE_BYTES + 512
-};
-
-static ZxValue field(ZxRuntime *r, ZxValue object, const char *name) {
-  return object.type == ZX_OBJECT ? zx_get(r, object, zx_utf8(r, name)) : zx_void();
-}
-
-static int equal(ZxValue value, const char *text) {
-  size_t length = strlen(text);
-  if (value.type != ZX_STRING || value.heap->length != length) {
-    return 0;
-  }
-  for (size_t i = 0; i < length; i++) {
-    if (value.heap->text[i] != (unsigned char)text[i]) {
-      return 0;
-    }
-  }
-  return 1;
-}
+enum { KEY_BYTES = 32, SIGNATURE_BYTES = 64, MESSAGE_BYTES = 1048576 };
 
 static int digit(unsigned c) {
   if (c >= '0' && c <= '9') {
@@ -71,7 +48,7 @@ static ZxValue hex(ZxRuntime *r, const unsigned char *bytes, size_t length) {
 static ZxValue reply(ZxRuntime *r, int ok, const char *name, ZxValue value) {
   ZxValue names[] = {zx_utf8(r, "ok"), zx_utf8(r, name)};
   ZxValue values[] = {zx_boolean(ok), value};
-  return zx_json_stringify(r, zx_object(r, names, values, 2));
+  return zx_object(r, names, values, 2);
 }
 
 static ZxValue failure(ZxRuntime *r, const char *error) {
@@ -111,22 +88,16 @@ static int public_key_candidate(const unsigned char key[KEY_BYTES]) {
   return 1;
 }
 
-static ZxValue call(ZxRuntime *r, void *state, ZxValue input) {
-  (void)state;
-  if (input.type != ZX_STRING || input.heap->length > REQUEST_UNITS) {
-    return failure(r, "request");
-  }
-  ZxValue parsed = zx_json_parse(r, input, 1);
-  if (!zx_truth(field(r, parsed, "ok"))) {
-    return failure(r, "request");
-  }
-  ZxValue request = field(r, parsed, "value"), op = field(r, request, "op");
-  int generate = equal(op, "generate"), derive = equal(op, "public");
-  int sign = equal(op, "sign"), verify = equal(op, "verify");
-  if (!generate && !derive && !sign && !verify) {
-    return failure(r, "request");
-  }
+typedef enum { GENERATE, PUBLIC, SIGN, VERIFY } Operation;
 
+static ZxValue operate(ZxRuntime *r, Operation op, const ZxValue *a, size_t n) {
+  if ((op == PUBLIC && n < 1) || (op == SIGN && n < 2) || (op == VERIFY && n < 3)) {
+    return failure(r, "request");
+  }
+  if ((op == SIGN || op == VERIFY) &&
+      (a[1].type != ZX_STRING || a[1].heap->length > MESSAGE_BYTES)) {
+    return failure(r, "request");
+  }
   unsigned char seed[KEY_BYTES], public_key[KEY_BYTES], signature[SIGNATURE_BYTES];
   size_t key_length = sizeof public_key, seed_length = sizeof seed,
          sig_length = sizeof signature;
@@ -137,21 +108,17 @@ static ZxValue call(ZxRuntime *r, void *state, ZxValue input) {
   const char *error = "request";
   ZxValue result = zx_void();
 
-  if (sign || verify) {
-    ZxValue text = field(r, request, "message");
-    if (text.type != ZX_STRING || text.heap->length > MESSAGE_BYTES) {
-      goto done;
-    }
-    message = zx_to_utf8_bytes(r, text, &message_length);
+  if (op == SIGN || op == VERIFY) {
+    message = zx_to_utf8_bytes(r, a[1], &message_length);
     if (message_length > MESSAGE_BYTES) {
       goto done;
     }
   }
-  if (generate) {
+  if (op == GENERATE) {
     key = EVP_PKEY_Q_keygen(NULL, NULL, "ED25519");
-  } else if (verify) {
-    if (!decode(field(r, request, "publicKey"), public_key, sizeof public_key) ||
-        !decode(field(r, request, "signature"), signature, sizeof signature)) {
+  } else if (op == VERIFY) {
+    if (!decode(a[0], public_key, sizeof public_key) ||
+        !decode(a[2], signature, sizeof signature)) {
       goto done;
     }
     if (!public_key_candidate(public_key)) {
@@ -161,7 +128,7 @@ static ZxValue call(ZxRuntime *r, void *state, ZxValue input) {
     key = EVP_PKEY_new_raw_public_key_ex(NULL, "ED25519", NULL, public_key,
                                          sizeof public_key);
   } else {
-    if (!decode(field(r, request, "privateKey"), seed, sizeof seed)) {
+    if (!decode(a[0], seed, sizeof seed)) {
       goto done;
     }
     key = EVP_PKEY_new_raw_private_key_ex(NULL, "ED25519", NULL, seed, sizeof seed);
@@ -171,27 +138,26 @@ static ZxValue call(ZxRuntime *r, void *state, ZxValue input) {
     goto done;
   }
 
-  if (generate || derive) {
+  if (op == GENERATE || op == PUBLIC) {
     if (EVP_PKEY_get_raw_public_key(key, public_key, &key_length) != 1 ||
         key_length != sizeof public_key) {
       goto done;
     }
-    if (derive) {
+    if (op == PUBLIC) {
       result = reply(r, 1, "publicKey", hex(r, public_key, sizeof public_key));
     } else if (EVP_PKEY_get_raw_private_key(key, seed, &seed_length) == 1 &&
                seed_length == sizeof seed) {
-      ZxValue names[] = {zx_utf8(r, "ok"), zx_utf8(r, "publicKey"),
-                         zx_utf8(r, "privateKey")};
-      ZxValue values[] = {zx_boolean(1), hex(r, public_key, sizeof public_key),
+      ZxValue names[] = {zx_utf8(r, "publicKey"), zx_utf8(r, "privateKey")};
+      ZxValue values[] = {hex(r, public_key, sizeof public_key),
                           hex(r, seed, sizeof seed)};
-      result = zx_json_stringify(r, zx_object(r, names, values, 3));
+      result = reply(r, 1, "keys", zx_object(r, names, values, 2));
     }
   } else {
     ctx = EVP_MD_CTX_new();
     if (!ctx) {
       goto done;
     }
-    if (sign) {
+    if (op == SIGN) {
       if (EVP_DigestSignInit(ctx, NULL, NULL, NULL, key) == 1 &&
           EVP_DigestSign(ctx, signature, &sig_length, (unsigned char *)message,
                          message_length) == 1 &&
@@ -218,7 +184,31 @@ done:
   return result.type == ZX_VOID ? failure(r, error) : result;
 }
 
-void zx_ed25519_prepare(ZxRuntime *r, void *platform) {
+static ZxValue generate(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t count) {
+  (void)self;
+  return operate(r, GENERATE, args, count);
+}
+
+static ZxValue public_key(ZxRuntime *r, ZxValue self, const ZxValue *args,
+                          size_t count) {
+  (void)self;
+  return operate(r, PUBLIC, args, count);
+}
+
+static ZxValue sign(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t count) {
+  (void)self;
+  return operate(r, SIGN, args, count);
+}
+
+static ZxValue verify(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t count) {
+  (void)self;
+  return operate(r, VERIFY, args, count);
+}
+
+void zx_ed25519_register(ZxRuntime *r, void *platform) {
   (void)platform;
-  zx_register_service(r, "ed25519", call, NULL, NULL);
+  zx_register_native(r, "ed25519.generate", generate);
+  zx_register_native(r, "ed25519.publicKey", public_key);
+  zx_register_native(r, "ed25519.sign", sign);
+  zx_register_native(r, "ed25519.verify", verify);
 }
