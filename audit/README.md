@@ -1,5 +1,15 @@
 # Ed25519 source security audit
 
+Source follow-up at `18ab59f`. Reviewed the shared C generate, derive-
+public, sign and verify paths and registration for Linux, Android and WASM.
+Key and signature hex sizes are checked before provider calls. Message
+length is bounded in code units and UTF-8 bytes. Verify screens noncanonical
+and small-order public key coordinates before OpenSSL import. Native seed,
+message and hex scratch buffers are cleansed on return. The runtime keeps
+hex key strings in ordinary managed memory.
+
+## Earlier provider review
+
 An internal authored source review of this module, kept separate from tests,
 benchmarks and self-reporting. It records what was reviewed, the findings with
 line and run evidence, and the limits of the review. This is not an external
