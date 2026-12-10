@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "ziran/ed25519",
-  "description": "Generic Tao ed25519 module for portable ZX applications.",
+  "description": "Ed25519 keys, signatures and verification.",
   "entries": {
     "keys": {
       "source": "keys.ts",
