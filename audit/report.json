@@ -31,7 +31,8 @@
       "status": "open",
       "title": "No standing test suite in this module; interop evidence is from ad hoc review probes",
       "files": [
-        "service.json"
+        "native.json",
+        "openssl.c"
       ],
       "evidence": "The module has no tests/ directory at the reviewed commit. Boundary coverage came from a temporary web-provider probe (desktop_run e102f5a26cfaee9d779748ffebcee26a2662: 11/11 checks through the public API, probe deleted after review), the native boundary probe (desktop_run c9bac0398b3f4b3842ff3f53bca8db6be4ee: 10 checks), and the cross-implementation matrix (desktop_run 67fe2b2d8745c70c4e3b3573feb29c301ca2: noble and native Ed25519 signatures verify in both directions). Compilation cleanliness comes from desktop_run 930870bc8f4b9bbecc94686eb9922e2324e2 (-Wall -Wextra). Nothing re-runs this coverage automatically.",
       "recommendation": "Add a standing suite like modules/oqs/tests when this module takes on envelope traffic; owner or parent decision on scope and fixture maintenance."
@@ -39,7 +40,7 @@
   ],
   "limitations": [
     "Review covers this module's maintained source only; tests are supplementary evidence, not audited security source.",
-    "OpenSSL libcrypto and @noble/curves 2.4.0 internals were not line-audited; they are pinned dependencies verified at this module's boundary.",
+    "The scope covered OpenSSL integration and excluded libcrypto internals. The earlier interoperability probe used @noble/curves 2.4.0 as a separate implementation.",
     "No side-channel, timing, fuzzing or penetration testing was performed; no exploit or reproduction work, per audit scope.",
     "Internal authored review only; no claim of an external independent audit.",
     "The mesh envelope, key persistence and transport layers are outside this module and were not reviewed.",
@@ -51,7 +52,7 @@
       "Ed25519 (RFC 8032; FIPS 186-5)",
       "classical counterpart paired with ML-DSA-44 in mesh designs"
     ],
-    "notes": "Ed25519 is a classical elliptic-curve signature scheme over Curve25519; a sufficiently large fault-tolerant quantum computer running Shor's algorithm breaks it, so this module must not be presented as post-quantum. In mesh designs it is paired with ML-DSA-44 (modules/oqs, modules/mldsa44) as the classical counterpart, not a replacement. Verified strengths recorded during review, not findings: the native provider's public_key_candidate table (openssl.c:83) matches the exact RFC 8032 8-torsion y-coordinate set {0 (order 4), 1 (identity), p-1 (order 2, caught by the non-canonical scan), y8 and p-y8 (order 8)}, with y8 + (p-y8) = p checked by direct big-integer arithmetic, and the scan rejects exactly the representable non-canonical range [p-1, 2^255-1] with no over-rejection; the browser provider pins strict verification with ed25519.verify(..., { zip215: false }) (web.ts:82), which matches the installed @noble/curves 2.4.0 behavior (y coordinate range check, small-order rejection via isSmallOrder, and scalar s < group order). OpenSSL EVP ED25519 is a FIPS 186-5 algorithm; this integration uses the default libcrypto provider, not a FIPS-validated module configuration, and @noble/curves 2.4.0 is an auditable JS implementation."
+    "notes": "Ed25519 is a classical elliptic-curve signature scheme over Curve25519; a sufficiently large fault-tolerant quantum computer running Shor's algorithm breaks it, so this module must not be presented as post-quantum. In mesh designs it is paired with ML-DSA-44 (modules/oqs, modules/mldsa44) as the classical counterpart, not a replacement. Verified strengths recorded during review, not findings: the native provider's public_key_candidate table (openssl.c:83) matches the exact RFC 8032 8-torsion y-coordinate set {0 (order 4), 1 (identity), p-1 (order 2, caught by the non-canonical scan), y8 and p-y8 (order 8)}, with y8 + (p-y8) = p checked by direct big-integer arithmetic, and the scan rejects exactly the representable non-canonical range [p-1, 2^255-1] with no over-rejection. Linux, Android and WebAssembly use the shared C OpenSSL provider. Verification uses the default libcrypto provider configuration. Earlier interoperability evidence used @noble/curves 2.4.0 as a separate implementation."
   },
   "references": [
     {
@@ -138,8 +139,6 @@
         "keys.ts",
         "native.json",
         "openssl.c",
-        "service.json",
-        "web.ts",
         "zx-package.json"
       ],
       "scope": "Reviewed the shared C generate, derive-public, sign and verify paths and registration for Linux, Android and WASM. Key and signature hex sizes are checked before provider calls. Message length is bounded in code units and UTF-8 bytes. Verify screens noncanonical and small-order public key coordinates before OpenSSL import. Native seed, message and hex scratch buffers are cleansed on return. The runtime keeps hex key strings in ordinary managed memory."

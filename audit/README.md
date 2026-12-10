@@ -2,6 +2,8 @@
 
 Source follow-up at `18ab59f`. Reviewed the shared C generate, derive-
 public, sign and verify paths and registration for Linux, Android and WASM.
+Current fingerprints in `report.json` cover `keys.ts`, `native.json`,
+`openssl.c` and `zx-package.json`.
 Key and signature hex sizes are checked before provider calls. Message
 length is bounded in code units and UTF-8 bytes. Verify screens noncanonical
 and small-order public key coordinates before OpenSSL import. Native seed,
@@ -17,8 +19,8 @@ independent audit and makes no such claim.
 
 ## Scope and method
 
-Reviewed files (SHA-256 in report.json): keys.ts, openssl.c, web.ts,
-service.json, zx-package.json at commit fce6242a64e818957e6d7c97d2dd3074c611c129.
+Files reviewed at `fce6242a64e818957e6d7c97d2dd3074c611c129` were
+`keys.ts`, `openssl.c`, `web.ts`, `service.json` and `zx-package.json`.
 The review covered the native and browser provider boundaries, request parsing
 and limits, key handling and cleansing, dependency pinning and the algorithm
 level.
@@ -39,8 +41,8 @@ Verified strength recorded during review: the native provider's
 RFC 8032 big-integer arithmetic. It contains exactly the small-order
 y-coordinate set {0, 1, y8, p-y8} (order 4, identity, order 8, order 8) plus a
 scan that rejects the representable non-canonical range [p-1, 2^255-1], which
-also covers y = p-1; y8 + (p-y8) = p was verified directly. The browser
-provider verifies with `{ zip215: false }` (web.ts:82), matching the installed
+also covers y = p-1. The review verified y8 + (p-y8) = p directly. The former
+browser provider verified with `{ zip215: false }` (`web.ts:82`), matching
 @noble/curves 2.4.0 strict validation (coordinate range, small-order
 rejection, scalar below the group order).
 
@@ -48,20 +50,18 @@ rejection, scalar below the group order).
 
 See report.json for the machine-readable list with evidence. Summary:
 
-- ED25519-1 (low, accepted): hex transport and JS strings retain secret
-  copies that cannot be zeroized; the native provider cleanses its seed,
-  message and hex scratch buffers and the browser provider wipes its byte
-  arrays, but strings persist until garbage collection. Documented in the
-  module README.
+- ED25519-1 (low, accepted): guest hex strings can retain secret copies for
+  their normal runtime lifetimes. The shared C provider cleanses its seed,
+  message and hex scratch buffers.
 - ED25519-2 (low, open): no standing test suite ships with this module; the
   interop and boundary evidence above comes from review probes that were
   removed after the audit.
 
 ## Exclusions
 
-- Third-party internals (OpenSSL libcrypto, @noble/curves 2.4.0) were not
-  line-audited; they are pinned dependencies verified behaviorally at this
-  integration boundary.
+- The scope covered the OpenSSL integration boundary and excluded libcrypto
+  internals. The earlier interoperability probe used `@noble/curves` 2.4.0
+  as the independent peer.
 - No side-channel, timing, fuzzing or penetration testing was performed; the
   owner scoped this audit to source review with safe accepted/rejected
   coverage.
