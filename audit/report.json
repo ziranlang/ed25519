@@ -9,7 +9,7 @@
     "keys.ts": "dace4ba4cc51f2d9542edccea96c825119b2c6a7b98e3b6f55ef3208f348bb0d",
     "native.json": "6df2f46d94381d07e9730aae0b20fc3918467ecc650033a85f076f28ef6b21fa",
     "openssl.c": "0ddce1f99e96b7adf150c652271c98cee261853e3818733b11b0cce5c98ac523",
-    "zx-package.json": "e511cf26c647d51fc49033f1b674d4730fc58177f76f36393778dea66e3e968b"
+    "zx-package.json": "f52a2b3ce34efb2fe8953b79e6dd10f401c8f24983e9e4d1a52ebeb2c305731e"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -142,6 +142,15 @@
         "zx-package.json"
       ],
       "scope": "Reviewed the shared C generate, derive-public, sign and verify paths and registration for Linux, Android and WASM. Key and signature hex sizes are checked before provider calls. Message length is bounded in code units and UTF-8 bytes. Verify screens noncanonical and small-order public key coordinates before OpenSSL import. Native seed, message and hex scratch buffers are cleansed on return. The runtime keeps hex key strings in ordinary managed memory."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "9dc9a11939d0a3c85ef07d9c832065c458d01824",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared the manifest with the preceding review. The description is the only changed field. All other reviewed source fingerprints matched."
     }
   ]
 }

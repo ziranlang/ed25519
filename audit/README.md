@@ -93,3 +93,6 @@ function used by key parsing.
 
 The declaration refresh advances the peer manifest pins for
 ziran/bytes@346b36e1d0ea, ziran/host@3e9b517b8be8, ziran/text@699ee8292af7.
+
+The manifest follow-up at `9dc9a11939d0` verified the description edit.
+All other manifest fields and reviewed source fingerprints matched.
