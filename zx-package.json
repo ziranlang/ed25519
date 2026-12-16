@@ -1,5 +1,6 @@
 {
   "format": 1,
+  "imageFormat": "ZX04",
   "name": "ziran/ed25519",
   "license": "BSD-3-Clause",
   "description": "Ed25519 keys, signatures and verification.",
